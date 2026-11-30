@@ -67,6 +67,8 @@ const generarErroresProducto = (body, parcial) => {
       errores.stock = 'El stock debe ser un número entero';
     } else if (Number(stock) < 0) {
       errores.stock = 'El stock no puede ser negativo';
+    } else if (Number(stock) > 2147483647) {
+      errores.stock = 'El stock es demasiado grande';
     }
   }
 
