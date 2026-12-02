@@ -136,22 +136,23 @@ Cuando los datos llegan mal, la API responde `400` con un mensaje por cada campo
 
 ```
 proyecto_back-end/
-├── config/
-│   └── db.js                  conexión a MySQL (pool)
 ├── database/
-│   └── tienda_api.sql         creación de la base de datos y tablas
-├── middlewares/
-│   ├── asyncHandler.js        manejo de errores en funciones async
-│   ├── auth.js                verificación del token JWT
-│   └── validaciones.js        validaciones por campo
+│   └── tienda_api.sql             creación de la base de datos y tablas
 ├── postman/
 │   └── API-Productos.postman_collection.json
-├── routes/
-│   ├── auth.js                registro y login
-│   └── productos.js           CRUD de productos
+├── src/
+│   ├── middlewares/
+│   │   └── auth.middleware.js     verificación del token JWT
+│   ├── routes/
+│   │   ├── auth.routes.js         registro y login
+│   │   └── productos.routes.js    CRUD de productos
+│   ├── db.js                      conexión a MySQL (pool)
+│   ├── server.js                  servidor Express
+│   └── validaciones.js            validaciones por campo
 ├── .env.example
+├── .gitignore
 ├── package.json
-└── server.js
+└── README.md
 ```
 
 ## Pruebas con Postman
