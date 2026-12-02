@@ -1,9 +1,8 @@
 const express = require('express');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
-const pool = require('../config/db');
-const asyncHandler = require('../middlewares/asyncHandler');
-const { validarRegistro, validarLogin } = require('../middlewares/validaciones');
+const pool = require('../db');
+const { validarRegistro, validarLogin } = require('../validaciones');
 
 const router = express.Router();
 
@@ -18,7 +17,7 @@ const errorCorreoRepetido = (res) =>
   });
 
 // POST /auth/registro -> crea un usuario (201)
-router.post('/registro', validarRegistro, asyncHandler(async (req, res) => {
+router.post('/registro', validarRegistro, async (req, res) => {
   const nombre = req.body.nombre.trim();
   const email = req.body.email.trim().toLowerCase(); // guardamos el correo en minúsculas
   const { password } = req.body;
@@ -50,10 +49,10 @@ router.post('/registro', validarRegistro, asyncHandler(async (req, res) => {
     }
     throw error;
   }
-}));
+});
 
 // POST /auth/login -> verifica credenciales y entrega un token JWT (200) o 401
-router.post('/login', validarLogin, asyncHandler(async (req, res) => {
+router.post('/login', validarLogin, async (req, res) => {
   const email = req.body.email.trim().toLowerCase();
   const { password } = req.body;
 
@@ -80,6 +79,6 @@ router.post('/login', validarLogin, asyncHandler(async (req, res) => {
     token,
     usuario: { id: usuario.id, nombre: usuario.nombre, email: usuario.email, rol: usuario.rol }
   });
-}));
+});
 
 module.exports = router;

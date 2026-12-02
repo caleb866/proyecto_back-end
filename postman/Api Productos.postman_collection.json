@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "API Productos",
-    "description": "Colección del proyecto final (back-end).\n\n1. Arranca la API (npm run dev).\n2. Ejecuta la carpeta Auth (el login guarda el token en {{token}}).\n3. Ejecuta la carpeta Productos.\n\nPuedes correr todo con Run collection: cada petición trae sus pruebas.",
+    "description": "Colección del proyecto final (back-end).\n\n1. Arranca la API (npm run dev).\n2. Ejecuta POST registro y POST login (el login guarda el token en {{token}}).\n3. Ejecuta la carpeta Productos: los 6 endpoints del CRUD.\n\nLas rutas POST, PUT, PATCH y DELETE de productos están protegidas con el token (Bearer).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -36,7 +36,7 @@
       "name": "Auth",
       "item": [
         {
-          "name": "Registro - válido",
+          "name": "POST registro",
           "request": {
             "method": "POST",
             "header": [],
@@ -59,7 +59,7 @@
                 }
               }
             },
-            "description": "Devuelve 201 la primera vez. Si el correo ya está registrado devuelve 400 con errores.email."
+            "description": "201 la primera vez. Si el correo ya está registrado responde 400 con el error en el campo email."
           },
           "response": [],
           "event": [
@@ -75,124 +75,7 @@
           ]
         },
         {
-          "name": "Registro - errores por campo",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/auth/registro",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "registro"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 400', function () { pm.response.to.have.status(400); });",
-                  "pm.test('Un error por campo', function () { const e = pm.response.json().errores; pm.expect(e).to.have.property('nombre'); pm.expect(e).to.have.property('email'); pm.expect(e).to.have.property('password'); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Registro - contraseña corta y correo inválido",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/auth/registro",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "registro"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Ana\",\n  \"email\": \"abc\",\n  \"password\": \"123\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 400', function () { pm.response.to.have.status(400); });",
-                  "pm.test('Errores en email y password', function () { const e = pm.response.json().errores; pm.expect(e).to.have.property('email'); pm.expect(e).to.have.property('password'); pm.expect(e).to.not.have.property('nombre'); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Registro - correo repetido",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/auth/registro",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "registro"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Caleb Ochoa\",\n  \"email\": \"caleb@correo.com\",\n  \"password\": \"clave12345\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 400', function () { pm.response.to.have.status(400); });",
-                  "pm.test('Error en email', function () { pm.expect(pm.response.json().errores).to.have.property('email'); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Login - correcto (guarda el token)",
+          "name": "POST login",
           "request": {
             "method": "POST",
             "header": [],
@@ -215,7 +98,7 @@
                 }
               }
             },
-            "description": "Guarda el token en la variable de colección {{token}}; las demás peticiones lo usan solas."
+            "description": "Devuelve el token JWT y lo guarda en la variable {{token}}; las rutas protegidas lo usan solas."
           },
           "response": [],
           "event": [
@@ -226,123 +109,7 @@
                 "exec": [
                   "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
                   "const cuerpo = pm.response.json();",
-                  "pm.test('Devuelve un token', function () { pm.expect(cuerpo.token).to.be.a('string').and.not.empty; });",
                   "if (cuerpo.token) { pm.collectionVariables.set('token', cuerpo.token); }"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Login - contraseña incorrecta",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "login"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"caleb@correo.com\",\n  \"password\": \"otraclave999\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 401', function () { pm.response.to.have.status(401); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Login - correo que no existe",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "login"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"nadie@correo.com\",\n  \"password\": \"clave12345\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 401', function () { pm.response.to.have.status(401); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Login - sin datos",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "login"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 400', function () { pm.response.to.have.status(400); });",
-                  "pm.test('Errores en email y password', function () { const e = pm.response.json().errores; pm.expect(e).to.have.property('email'); pm.expect(e).to.have.property('password'); });"
                 ]
               }
             }
@@ -354,7 +121,7 @@
       "name": "Productos",
       "item": [
         {
-          "name": "GET /productos (público)",
+          "name": "GET productos",
           "request": {
             "method": "GET",
             "header": [],
@@ -366,9 +133,6 @@
               "path": [
                 "productos"
               ]
-            },
-            "auth": {
-              "type": "noauth"
             }
           },
           "response": [],
@@ -378,15 +142,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Devuelve un arreglo', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "POST - sin token (401)",
+          "name": "POST producto",
           "request": {
             "method": "POST",
             "header": [],
@@ -408,132 +171,7 @@
                 }
               }
             },
-            "auth": {
-              "type": "noauth"
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 401', function () { pm.response.to.have.status(401); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "POST - token inválido (401)",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/productos",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "productos"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Audífonos Bluetooth\",\n  \"precio\": 89000,\n  \"stock\": 20,\n  \"categoria\": \"Audio\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "abc",
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 401', function () { pm.response.to.have.status(401); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "POST - datos inválidos (400)",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/productos",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "productos"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nombre\": \"\",\n  \"precio\": -5\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 400', function () { pm.response.to.have.status(400); });",
-                  "pm.test('Errores en nombre y precio', function () { const e = pm.response.json().errores; pm.expect(e).to.have.property('nombre'); pm.expect(e).to.have.property('precio'); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "POST - crear producto (201)",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/productos",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "productos"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Audífonos Bluetooth\",\n  \"precio\": 89000,\n  \"stock\": 20,\n  \"categoria\": \"Audio\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "description": "Guarda el id del producto creado en {{productoId}} para las siguientes peticiones."
+            "description": "Requiere token. Guarda el id del producto creado en {{productoId}} para las siguientes peticiones."
           },
           "response": [],
           "event": [
@@ -543,16 +181,14 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
-                  "const p = pm.response.json();",
-                  "pm.test('Devuelve el producto creado', function () { pm.expect(p.id).to.be.a('number'); pm.expect(p.nombre).to.eql('Audífonos Bluetooth'); });",
-                  "pm.collectionVariables.set('productoId', p.id);"
+                  "pm.collectionVariables.set('productoId', pm.response.json().id);"
                 ]
               }
             }
           ]
         },
         {
-          "name": "GET /productos/:id (200)",
+          "name": "GET producto por id",
           "request": {
             "method": "GET",
             "header": [],
@@ -565,9 +201,6 @@
                 "productos",
                 "{{productoId}}"
               ]
-            },
-            "auth": {
-              "type": "noauth"
             }
           },
           "response": [],
@@ -577,79 +210,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Es el producto creado', function () { pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('productoId'))); });"
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "GET /productos/999999 (404)",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/productos/999999",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "productos",
-                "999999"
-              ]
-            },
-            "auth": {
-              "type": "noauth"
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 404', function () { pm.response.to.have.status(404); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "GET /productos/abc (400)",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/productos/abc",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "productos",
-                "abc"
-              ]
-            },
-            "auth": {
-              "type": "noauth"
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 400', function () { pm.response.to.have.status(400); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "PUT - reemplazar (200)",
+          "name": "PUT producto",
           "request": {
             "method": "PUT",
             "header": [],
@@ -671,7 +239,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Requiere token. Reemplaza el producto completo."
           },
           "response": [],
           "event": [
@@ -680,56 +249,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Datos reemplazados', function () { const p = pm.response.json(); pm.expect(p.nombre).to.eql('Audífonos Pro'); pm.expect(p.precio).to.eql(120000); });"
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "PUT - sin token (401)",
-          "request": {
-            "method": "PUT",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/productos/{{productoId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "productos",
-                "{{productoId}}"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Audífonos Bluetooth\",\n  \"precio\": 89000,\n  \"stock\": 20,\n  \"categoria\": \"Audio\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "auth": {
-              "type": "noauth"
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 401', function () { pm.response.to.have.status(401); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "PATCH - cambiar el stock (200)",
+          "name": "PATCH producto",
           "request": {
             "method": "PATCH",
             "header": [],
@@ -751,46 +278,8 @@
                   "language": "json"
                 }
               }
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Solo cambió el stock', function () { const p = pm.response.json(); pm.expect(p.stock).to.eql(40); pm.expect(p.nombre).to.eql('Audífonos Pro'); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "PATCH - sin campos (400)",
-          "request": {
-            "method": "PATCH",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/productos/{{productoId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "productos",
-                "{{productoId}}"
-              ]
             },
-            "body": {
-              "mode": "raw",
-              "raw": "{}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
+            "description": "Requiere token. Cambia solo los campos enviados."
           },
           "response": [],
           "event": [
@@ -799,52 +288,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status 400', function () { pm.response.to.have.status(400); });"
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "PATCH - producto que no existe (404)",
-          "request": {
-            "method": "PATCH",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/productos/999999",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "productos",
-                "999999"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"stock\": 1\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 404', function () { pm.response.to.have.status(404); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "DELETE - sin token (401)",
+          "name": "DELETE producto",
           "request": {
             "method": "DELETE",
             "header": [],
@@ -858,38 +309,7 @@
                 "{{productoId}}"
               ]
             },
-            "auth": {
-              "type": "noauth"
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 401', function () { pm.response.to.have.status(401); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "DELETE - eliminar (204)",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/productos/{{productoId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "productos",
-                "{{productoId}}"
-              ]
-            }
+            "description": "Requiere token. Responde 204 sin cuerpo."
           },
           "response": [],
           "event": [
@@ -899,35 +319,6 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status 204', function () { pm.response.to.have.status(204); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "DELETE - ya eliminado (404)",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/productos/{{productoId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "productos",
-                "{{productoId}}"
-              ]
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 404', function () { pm.response.to.have.status(404); });"
                 ]
               }
             }

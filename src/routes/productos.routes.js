@@ -1,8 +1,7 @@
 const express = require('express');
-const pool = require('../config/db');
-const asyncHandler = require('../middlewares/asyncHandler');
-const { verificarToken } = require('../middlewares/auth');
-const { validarId, validarProducto, validarProductoParcial } = require('../middlewares/validaciones');
+const pool = require('../db');
+const { verificarToken } = require('../middlewares/auth.middleware');
+const { validarId, validarProducto, validarProductoParcial } = require('../validaciones');
 
 const router = express.Router();
 
@@ -38,22 +37,22 @@ const aplicarCambios = (actual, body) => ({
 });
 
 // 1) GET /productos -> lista todos (200)  [PÚBLICO]
-router.get('/', asyncHandler(async (req, res) => {
+router.get('/', async (req, res) => {
   const [filas] = await pool.query('SELECT * FROM productos ORDER BY id');
   res.status(200).json(filas.map(formatear));
-}));
+});
 
 // 2) GET /productos/:id -> uno solo (200) o 404 si no existe  [PÚBLICO]
-router.get('/:id', validarId, asyncHandler(async (req, res) => {
+router.get('/:id', validarId, async (req, res) => {
   const producto = await buscarPorId(req.params.id);
   if (!producto) {
     return res.status(404).json({ mensaje: 'Producto no encontrado' });
   }
   res.status(200).json(formatear(producto));
-}));
+});
 
 // 3) POST /productos -> crea (201)  [PROTEGIDO]
-router.post('/', verificarToken, validarProducto, asyncHandler(async (req, res) => {
+router.post('/', verificarToken, validarProducto, async (req, res) => {
   const { nombre, precio, stock, categoria } = normalizar(req.body);
 
   const [resultado] = await pool.query(
@@ -64,10 +63,10 @@ router.post('/', verificarToken, validarProducto, asyncHandler(async (req, res) 
   // insertId es el id que MySQL le asignó al nuevo registro
   const nuevo = await buscarPorId(resultado.insertId);
   res.status(201).json(formatear(nuevo));
-}));
+});
 
 // 4) PUT /productos/:id -> reemplaza todo el producto (200) o 404  [PROTEGIDO]
-router.put('/:id', verificarToken, validarId, validarProducto, asyncHandler(async (req, res) => {
+router.put('/:id', verificarToken, validarId, validarProducto, async (req, res) => {
   const existente = await buscarPorId(req.params.id);
   if (!existente) {
     return res.status(404).json({ mensaje: 'Producto no encontrado' });
@@ -82,10 +81,10 @@ router.put('/:id', verificarToken, validarId, validarProducto, asyncHandler(asyn
 
   const actualizado = await buscarPorId(req.params.id);
   res.status(200).json(formatear(actualizado));
-}));
+});
 
 // 5) PATCH /productos/:id -> actualiza solo los campos enviados (200) o 404  [PROTEGIDO]
-router.patch('/:id', verificarToken, validarId, validarProductoParcial, asyncHandler(async (req, res) => {
+router.patch('/:id', verificarToken, validarId, validarProductoParcial, async (req, res) => {
   const existente = await buscarPorId(req.params.id);
   if (!existente) {
     return res.status(404).json({ mensaje: 'Producto no encontrado' });
@@ -100,10 +99,10 @@ router.patch('/:id', verificarToken, validarId, validarProductoParcial, asyncHan
 
   const actualizado = await buscarPorId(req.params.id);
   res.status(200).json(formatear(actualizado));
-}));
+});
 
 // 6) DELETE /productos/:id -> elimina (204 sin cuerpo) o 404  [PROTEGIDO]
-router.delete('/:id', verificarToken, validarId, asyncHandler(async (req, res) => {
+router.delete('/:id', verificarToken, validarId, async (req, res) => {
   const existente = await buscarPorId(req.params.id);
   if (!existente) {
     return res.status(404).json({ mensaje: 'Producto no encontrado' });
@@ -111,6 +110,6 @@ router.delete('/:id', verificarToken, validarId, asyncHandler(async (req, res) =
 
   await pool.query('DELETE FROM productos WHERE id = ?', [req.params.id]);
   res.status(204).send();
-}));
+});
 
 module.exports = router;
