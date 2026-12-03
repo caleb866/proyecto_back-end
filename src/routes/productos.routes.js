@@ -1,6 +1,6 @@
 const express = require('express');
 const pool = require('../db');
-const { verificarToken } = require('../middlewares/auth.middleware');
+const { verificarToken, soloAdmin } = require('../middlewares/auth.middleware');
 const { validarId, validarProducto, validarProductoParcial } = require('../validaciones');
 
 const router = express.Router();
@@ -52,7 +52,7 @@ router.get('/:id', validarId, async (req, res) => {
 });
 
 // 3) POST /productos -> crea (201)  [PROTEGIDO]
-router.post('/', verificarToken, validarProducto, async (req, res) => {
+router.post('/', verificarToken,soloAdmin, validarProducto, async (req, res) => {
   const { nombre, precio, stock, categoria } = normalizar(req.body);
 
   const [resultado] = await pool.query(
@@ -102,7 +102,7 @@ router.patch('/:id', verificarToken, validarId, validarProductoParcial, async (r
 });
 
 // 6) DELETE /productos/:id -> elimina (204 sin cuerpo) o 404  [PROTEGIDO]
-router.delete('/:id', verificarToken, validarId, async (req, res) => {
+router.delete('/:id', verificarToken,soloAdmin, validarId, async (req, res) => {
   const existente = await buscarPorId(req.params.id);
   if (!existente) {
     return res.status(404).json({ mensaje: 'Producto no encontrado' });

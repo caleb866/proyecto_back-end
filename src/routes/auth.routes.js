@@ -16,11 +16,33 @@ const errorCorreoRepetido = (res) =>
     errores: { email: 'Este correo ya está registrado' }
   });
 
-// POST /auth/registro -> crea un usuario (201)
+// Crea el token JWT: guarda id, email y rol, y lo firmamos con el secreto del .env
+const crearToken = (usuario) =>
+  jwt.sign(
+    { id: usuario.id, email: usuario.email, rol: usuario.rol },
+    process.env.JWT_SECRET,
+    { expiresIn: process.env.JWT_EXPIRES_IN || '2h' }
+  );
+
+// POST /auth/registro -> crea un usuario (201) y devuelve el token para entrar de una
 router.post('/registro', validarRegistro, async (req, res) => {
   const nombre = req.body.nombre.trim();
   const email = req.body.email.trim().toLowerCase(); // guardamos el correo en minúsculas
   const { password } = req.body;
+
+  // El rol NUNCA se acepta desde el body. Solo se vuelve admin quien conozca el ADMIN_CODE del .env
+  const codigoAdmin = typeof req.body.codigoAdmin === 'string' ? req.body.codigoAdmin.trim() : '';
+  let rol = 'usuario';
+
+  if (codigoAdmin !== '') {
+    if (!process.env.ADMIN_CODE || codigoAdmin !== process.env.ADMIN_CODE) {
+      return res.status(400).json({
+        mensaje: 'Datos inválidos',
+        errores: { codigoAdmin: 'Código de administrador incorrecto' }
+      });
+    }
+    rol = 'admin';
+  }
 
   // ¿Ya existe un usuario con ese correo?
   const [existentes] = await pool.query('SELECT id FROM usuarios WHERE email = ?', [email]);
@@ -33,14 +55,16 @@ router.post('/registro', validarRegistro, async (req, res) => {
 
   try {
     const [resultado] = await pool.query(
-      'INSERT INTO usuarios (nombre, email, password) VALUES (?, ?, ?)',
-      [nombre, email, hash]
+      'INSERT INTO usuarios (nombre, email, password, rol) VALUES (?, ?, ?, ?)',
+      [nombre, email, hash, rol]
     );
 
-    // El rol siempre es 'usuario' al registrarse (nunca lo aceptamos desde el body)
+    const usuario = { id: resultado.insertId, nombre, email, rol };
+
     res.status(201).json({
       mensaje: 'Usuario registrado correctamente',
-      usuario: { id: resultado.insertId, nombre, email, rol: 'usuario' }
+      token: crearToken(usuario),
+      usuario
     });
   } catch (error) {
     // Si dos peticiones llegan a la vez con el mismo correo, el UNIQUE de MySQL lo detiene aquí
@@ -67,16 +91,9 @@ router.post('/login', validarLogin, async (req, res) => {
     return res.status(401).json({ mensaje: 'Correo o contraseña incorrectos' });
   }
 
-  // Creamos el token: guarda id, email y rol, y lo firmamos con el secreto del .env
-  const token = jwt.sign(
-    { id: usuario.id, email: usuario.email, rol: usuario.rol },
-    process.env.JWT_SECRET,
-    { expiresIn: process.env.JWT_EXPIRES_IN || '2h' }
-  );
-
   res.status(200).json({
     mensaje: 'Inicio de sesión exitoso',
-    token,
+    token: crearToken(usuario),
     usuario: { id: usuario.id, nombre: usuario.nombre, email: usuario.email, rol: usuario.rol }
   });
 });

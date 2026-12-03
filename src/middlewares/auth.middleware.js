@@ -29,5 +29,13 @@ const verificarToken = (req, res, next) => {
     return res.status(401).json({ mensaje });
   }
 };
+// Middleware que deja pasar solo a los administradores.
+// Debe ir DESPUÉS de verificarToken, porque usa req.usuario.
+const soloAdmin = (req, res, next) => {
+  if (!req.usuario || req.usuario.rol !== 'admin') {
+    return res.status(403).json({ mensaje: 'No tienes permiso para realizar esta acción' });
+  }
+  next();
+};
 
-module.exports = { verificarToken };
+module.exports = { verificarToken, soloAdmin };
