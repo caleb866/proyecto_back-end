@@ -2,7 +2,7 @@
 
 API REST construida con Node.js y Express para gestionar un catálogo de productos. Incluye registro e inicio de sesión de usuarios con contraseñas cifradas (bcrypt) y autenticación con tokens JWT. Las rutas de crear, editar y borrar están protegidas.
 
-Este repositorio es el **back-end** del proyecto final. El front-end que consume esta API está en: `PEGA_AQUI_EL_LINK_DEL_REPO_FRONT`
+Este repositorio es el **back-end** del proyecto final. El front-end que consume esta API está en: https://github.com/caleb866/proyecto_front-end
 
 ## Tecnologías
 
