@@ -11,11 +11,9 @@ const responderSiHayErrores = (res, errores) => {
     return true;
   }
   return false;
-};
+}
 
-// ---------------------------------------------------------------
 // ID
-// ---------------------------------------------------------------
 
 // Valida que el :id de la URL sea un entero positivo
 const validarId = (req, res, next) => {
@@ -29,9 +27,7 @@ const validarId = (req, res, next) => {
   next();
 };
 
-// ---------------------------------------------------------------
 // PRODUCTOS
-// ---------------------------------------------------------------
 
 // Revisa los campos y devuelve un objeto con UN mensaje por cada campo con error
 // parcial = true cuando es PATCH (solo se validan los campos que lleguen)
@@ -100,9 +96,7 @@ const crearValidadorProducto = (parcial) => (req, res, next) => {
   next();
 };
 
-// ---------------------------------------------------------------
 // USUARIOS (registro y login)
-// ---------------------------------------------------------------
 
 const validarRegistro = (req, res, next) => {
   const { nombre, email, password } = req.body || {};
