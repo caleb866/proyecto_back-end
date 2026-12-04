@@ -31,10 +31,19 @@ router.post('/registro', validarRegistro, async (req, res) => {
   const { password } = req.body;
 
   // El rol NUNCA se acepta desde el body. Solo se vuelve admin quien conozca el ADMIN_CODE del .env
-  const codigoAdmin = typeof req.body.codigoAdmin === 'string' ? req.body.codigoAdmin.trim() : '';
+    // El body solo PIDE el rol. Para obtener 'admin' hay que traer el ADMIN_CODE correcto del .env
+  const quiereAdmin = req.body.rol === 'admin';
   let rol = 'usuario';
 
-  if (codigoAdmin !== '') {
+  if (quiereAdmin) {
+    const codigoAdmin = typeof req.body.codigoAdmin === 'string' ? req.body.codigoAdmin.trim() : '';
+
+    if (codigoAdmin === '') {
+      return res.status(400).json({
+        mensaje: 'Datos inválidos',
+        errores: { codigoAdmin: 'El código de administrador es obligatorio' }
+      });
+    }
     if (!process.env.ADMIN_CODE || codigoAdmin !== process.env.ADMIN_CODE) {
       return res.status(400).json({
         mensaje: 'Datos inválidos',
